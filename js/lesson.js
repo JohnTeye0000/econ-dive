@@ -48,17 +48,38 @@ window.Lesson = (function () {
   function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function section(label, cls) { const s = el("div", "ls " + (cls || "")); s.appendChild(el("div", "lk", label)); return s; }
 
-  /* build the sheet content for question q. picked = text of the option the player chose, or null */
-  function build(q, picked, ok) {
+  function listBlock(items, ordered) {
+    const box = el("div", "lv list");
+    items.forEach((t, i) => box.appendChild(el("div", "li", (ordered ? (i + 1) + ".  " : "•  ") + t)));
+    return box;
+  }
+  /* build the sheet content for question q. picked = text of the option the player chose, or null; hooks.open(conceptKey) opens the full lesson */
+  function build(q, picked, ok, hooks) {
     const note = (window.EC_NOTES || {})[q.id] || null, frag = document.createDocumentFragment();
-    const ans = section(ok ? "CORRECT ANSWER" : "CORRECT ANSWER", "ls-ans"); ans.appendChild(el("div", "lv big", q.o[q.a].replace(/\n/g, " ⏎ "))); frag.appendChild(ans);
-    if (!ok && picked) { const p = section("YOU PICKED", "ls-miss"); p.appendChild(el("div", "lv", picked.replace(/\n/g, " ⏎ "))); frag.appendChild(p); }
+    const les = q.k && window.EC_LESSONS ? window.EC_LESSONS[q.k] : null, correct = q.o[q.a];
+    frag.appendChild(el("div", "lbanner " + (ok ? "good" : "bad"), ok ? "✔ CORRECT. NOW LOCK IT IN." : (picked ? "✘ NOT QUITE. READ THIS, THEN YOU GET IT AGAIN." : "✘ TIME RAN OUT. READ THIS, THEN YOU GET IT AGAIN.")));
+    const ans = section("CORRECT ANSWER", "ls-ans"); ans.appendChild(el("div", "lv big", correct.split("\n").join(" ⏎ "))); frag.appendChild(ans);
+    if (!ok && picked) {
+      const p = section("YOU PICKED", "ls-miss"); p.appendChild(el("div", "lv", picked.split("\n").join(" ⏎ ")));
+      const w = window.Analyse && Analyse.whyWrong(correct, picked);
+      p.appendChild(el("div", "lv sm", "Why it is wrong: " + (w || "it does not match the rule below. Re-read the question, apply the steps, then say out loud why “" + correct + "” works and “" + picked.split("\n").join(" ") + "” does not.")));
+      frag.appendChild(p);
+    }
     if (note) {
-      const tr = section("THE IDEA"); tr.appendChild(el("div", "lv", note[0])); frag.appendChild(tr);
-      const why = section("WHY THIS IS THE ANSWER"); why.appendChild(el("div", "lv", note[1])); frag.appendChild(why);
+      const why = section("WHY THE ANSWER IS RIGHT"); why.appendChild(el("div", "lv", note[1])); frag.appendChild(why);
+      const tr = section("THE IDEA BEHIND IT"); tr.appendChild(el("div", "lv", note[0])); frag.appendChild(tr);
+      if (les && les.steps) { const st = section("HOW TO SOLVE THIS TYPE, STEP BY STEP", "ls-steps"); st.appendChild(listBlock(les.steps, true)); frag.appendChild(st); }
+      if (les && les.rules) { const rl = section("THE RULES TO KNOW", "ls-rules"); rl.appendChild(listBlock(les.rules.slice(0, 3), false)); frag.appendChild(rl); }
       const tip = section("EXAM TRICK", "ls-tip"); tip.appendChild(el("div", "lv", note[2])); frag.appendChild(tip);
     } else if (q.e) {
       const why = section("WHY"); why.appendChild(el("div", "lv", q.e)); frag.appendChild(why);
+    }
+    if (les && les.traps && les.traps.length) { const tp = section("COMMON TRAPS", "ls-miss"); tp.appendChild(listBlock(les.traps, false)); frag.appendChild(tp); }
+    const lines = q.o.map(o => { const l = window.Analyse && Analyse.label(o); return l ? (o === correct ? "✔ " : "✘ ") + l : null; }).filter(Boolean);
+    if (lines.length > 1) { const ol = section("EVERY OPTION, EXPLAINED", "ls-opts"); ol.appendChild(listBlock(lines, false)); frag.appendChild(ol); }
+    if (hooks && hooks.open && les) {
+      const b = el("button", "btn-study", "OPEN THE FULL LESSON · " + les.t.toUpperCase() + " ▸"); b.type = "button";
+      b.addEventListener("click", () => hooks.open(q.k)); frag.appendChild(b);
     }
     const words = vocab(q);
     if (words.length) {

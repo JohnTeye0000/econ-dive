@@ -26,6 +26,6 @@ window.EC_CONCEPT = {
 window.EC_X = function (topic, d, stem, c, wrong, why, ck, fig) {
   const C = window.EC_CONCEPT[ck];
   if (!C) throw new Error("unknown concept " + ck);
-  window.EC_ROWS.push([topic, d, stem, c, wrong, why, "", fig || null]);
+  window.EC_ROWS.push([topic, d, stem, c, wrong, why, "", fig || null, ck]);
   window.EC_NOTE_BY_KEY[stem + "|" + c] = [C[0], why, C[1]];
 };

@@ -10,14 +10,14 @@ window.EC_TOPICS = [
 (function () {
   const seen = new Set(), out = [];
   (window.EC_ROWS || []).forEach(r => {
-    const [t, d, stem, c, wrong, e, s, fig] = r;
+    const [t, d, stem, c, wrong, e, s, fig, k] = r;
     const key = stem + "|" + c; if (seen.has(key)) return; seen.add(key);
     const w = []; (wrong || []).forEach(x => { if (x !== c && !w.includes(x)) w.push(x); });
     if (w.length < 2) return;
     const id = "E" + String(out.length + 1).padStart(4, "0"), nb = (window.EC_NOTE_BY_KEY || {})[key];
     if (nb) { window.EC_NOTES = window.EC_NOTES || {}; window.EC_NOTES[id] = nb; }
     const b = [["t", stem]]; if (fig) b.push(["svg", fig]);
-    out.push({ id, t, d, y: "m", b, o: [c].concat(w.slice(0, 4)), a: 0, e: e || "", p: "d", n: "", s: s || "", x: 1 });
+    out.push({ id, t, d, y: "m", b, o: [c].concat(w.slice(0, 4)), a: 0, e: e || "", p: "d", n: "", s: s || "", x: 1, k: k || null });
   });
   window.EC_QUESTIONS = out;
 })();

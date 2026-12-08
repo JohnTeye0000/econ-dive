@@ -127,3 +127,27 @@ window.EC_PHRASES = {
   "demand curve": "line showing quantity demanded at each price",
   "supply curve": "line showing quantity supplied at each price"
 };
+Object.assign(window.EC_PHRASES, {
+  "positive statement": "a statement of fact that can be tested",
+  "normative statement": "an opinion about what ought to be",
+  "scale of preference": "wants ranked in order of importance",
+  "increase in demand": "the whole demand curve shifts right (more wanted at every price)",
+  "decrease in demand": "the whole demand curve shifts left (less wanted at every price)",
+  "increase in quantity demanded": "a move down the demand curve after the price falls",
+  "decrease in quantity demanded": "a move up the demand curve after the price rises",
+  "increase in quantity supplied": "a move up the supply curve after the price rises",
+  "decrease in quantity supplied": "a move down the supply curve after the price falls",
+  "increase in supply": "the whole supply curve shifts right (more offered at every price)",
+  "decrease in supply": "the whole supply curve shifts left (less offered at every price)",
+  "elastic demand": "quantity demanded responds strongly to price (elasticity above 1)",
+  "inelastic demand": "quantity demanded responds weakly to price (elasticity below 1)",
+  "more elastic demand": "buyers respond strongly to a price change",
+  "less elastic demand": "buyers respond weakly to a price change",
+  "unitary elastic": "elasticity exactly 1: quantity changes by the same percentage as price",
+  "perfectly inelastic": "quantity does not respond at all to price (vertical demand curve)",
+  "normal good": "demand rises when income rises",
+  "inferior good": "demand falls when income rises",
+  "giffen goods": "very inferior goods whose demand rises when their price rises",
+  "price will increase": "what a shortage causes",
+  "next best alternative": "the best option given up when you choose",
+});
